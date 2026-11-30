@@ -20,6 +20,26 @@ from tqdm import tqdm
 from .data import find_image_dir, load_studies
 
 
+class _Images(torch.utils.data.Dataset):
+    """Decodes and downsizes images in worker processes; the source PNGs are ~2048 px."""
+
+    def __init__(self, paths, short_side):
+        self.paths, self.short = paths, short_side
+
+    def __len__(self):
+        return len(self.paths)
+
+    def __getitem__(self, i):
+        img = Image.open(self.paths[i])
+        img.draft("L", (self.short, self.short))
+        img = img.convert("L")
+        w, h = img.size
+        s = self.short / min(w, h)
+        if s < 1:
+            img = img.resize((max(1, round(w * s)), max(1, round(h * s))), Image.BICUBIC)
+        return img.convert("RGB")
+
+
 @torch.no_grad()
 def encode(images, model, processor, pool: int, device):
     inputs = processor(images=images, return_tensors="pt").to(device)
@@ -43,6 +63,7 @@ def main():
     ap.add_argument("--pool", type=int, default=7)
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
 
     from transformers import AutoImageProcessor, AutoModel
@@ -55,12 +76,17 @@ def main():
     files = sorted({f for s in studies for f in (s.frontal, s.lateral) if f})
     img_dir = find_image_dir(Path(args.data_root), files[0])
 
-    feats = {}
-    for i in tqdm(range(0, len(files), args.batch_size), desc=f"encoding with {args.encoder}"):
-        names = files[i:i + args.batch_size]
-        imgs = [Image.open(img_dir / n).convert("RGB") for n in names]
+    short = 518
+    size = getattr(processor, "size", None) or {}
+    if isinstance(size, dict):
+        short = size.get("shortest_edge") or size.get("height") or short
+    loader = torch.utils.data.DataLoader(_Images([img_dir / n for n in files], short), batch_size=args.batch_size,
+                                         num_workers=args.workers, collate_fn=list)
+    feats, k = {}, 0
+    for imgs in tqdm(loader, desc=f"encoding with {args.encoder}"):
         out = encode(imgs, model, processor, args.pool, device)
-        feats.update(zip(names, out))
+        feats.update(zip(files[k:k + len(imgs)], out))
+        k += len(imgs)
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     dim = next(iter(feats.values())).shape[-1]
