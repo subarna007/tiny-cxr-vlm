@@ -1,0 +1,696 @@
+{
+  "summary": {
+    "template": {
+      "bleu4": {
+        "mean": 0.0625193942703316,
+        "std": 0.0,
+        "n_seeds": 1
+      },
+      "ce_micro_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 1
+      },
+      "ce_macro_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 1
+      },
+      "abnormal_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 1
+      },
+      "modes": {
+        "real": {
+          "bleu4": {
+            "mean": 0.0625193942703316,
+            "std": 0.0
+          },
+          "ce_micro_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "ce_macro_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "abnormal_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          }
+        }
+      }
+    },
+    "retrieval": {
+      "bleu4": {
+        "mean": 0.10786578316187781,
+        "std": 0.0,
+        "n_seeds": 1
+      },
+      "ce_micro_f1": {
+        "mean": 0.23605947955390336,
+        "std": 0.0,
+        "n_seeds": 1
+      },
+      "ce_macro_f1": {
+        "mean": 0.19154317889749892,
+        "std": 0.0,
+        "n_seeds": 1
+      },
+      "abnormal_f1": {
+        "mean": 0.6138613861386139,
+        "std": 0.0,
+        "n_seeds": 1
+      },
+      "modes": {
+        "real": {
+          "bleu4": {
+            "mean": 0.10786578316187781,
+            "std": 0.0
+          },
+          "ce_micro_f1": {
+            "mean": 0.23605947955390336,
+            "std": 0.0
+          },
+          "ce_macro_f1": {
+            "mean": 0.19154317889749892,
+            "std": 0.0
+          },
+          "abnormal_f1": {
+            "mean": 0.6138613861386139,
+            "std": 0.0
+          }
+        }
+      }
+    },
+    "text_only": {
+      "bleu4": {
+        "mean": 0.08193394358415136,
+        "std": 0.027456318946965177,
+        "n_seeds": 3
+      },
+      "ce_micro_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "ce_macro_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "abnormal_f1": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n_seeds": 3
+      },
+      "modes": {
+        "real": {
+          "bleu4": {
+            "mean": 0.08193394358415136,
+            "std": 0.027456318946965177
+          },
+          "ce_micro_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "ce_macro_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "abnormal_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          }
+        }
+      }
+    },
+    "scratch": {
+      "bleu4": {
+        "mean": 0.11476910134848745,
+        "std": 0.002514930565803539,
+        "n_seeds": 3
+      },
+      "ce_micro_f1": {
+        "mean": 0.24134207103060648,
+        "std": 0.007607832647244039,
+        "n_seeds": 3
+      },
+      "ce_macro_f1": {
+        "mean": 0.19458350968203206,
+        "std": 0.0031655561669592263,
+        "n_seeds": 3
+      },
+      "abnormal_f1": {
+        "mean": 0.536888542416122,
+        "std": 0.03369278883242505,
+        "n_seeds": 3
+      },
+      "modes": {
+        "real": {
+          "bleu4": {
+            "mean": 0.11476910134848745,
+            "std": 0.002514930565803539
+          },
+          "ce_micro_f1": {
+            "mean": 0.24134207103060648,
+            "std": 0.007607832647244039
+          },
+          "ce_macro_f1": {
+            "mean": 0.19458350968203206,
+            "std": 0.0031655561669592263
+          },
+          "abnormal_f1": {
+            "mean": 0.536888542416122,
+            "std": 0.03369278883242505
+          }
+        },
+        "shuffled": {
+          "bleu4": {
+            "mean": 0.09593408712757713,
+            "std": 0.0028857088682706245
+          },
+          "ce_micro_f1": {
+            "mean": 0.08446204425215416,
+            "std": 0.009700238354635363
+          },
+          "ce_macro_f1": {
+            "mean": 0.055268498241018954,
+            "std": 0.011059619613971863
+          },
+          "abnormal_f1": {
+            "mean": 0.38229307295597387,
+            "std": 0.03266078758494803
+          }
+        },
+        "zero": {
+          "bleu4": {
+            "mean": 0.04218236775083387,
+            "std": 0.03650062647913096
+          },
+          "ce_micro_f1": {
+            "mean": 0.06579662860250136,
+            "std": 0.09305048452808293
+          },
+          "ce_macro_f1": {
+            "mean": 0.008821813939924176,
+            "std": 0.0124759289185728
+          },
+          "abnormal_f1": {
+            "mean": 0.22337482710926693,
+            "std": 0.31589970999067063
+          }
+        }
+      }
+    },
+    "pretrained": {
+      "bleu4": {
+        "mean": 0.0817820323790245,
+        "std": 0.021391311884465254,
+        "n_seeds": 3
+      },
+      "ce_micro_f1": {
+        "mean": 0.010822510822510822,
+        "std": 0.015305341584124402,
+        "n_seeds": 3
+      },
+      "ce_macro_f1": {
+        "mean": 0.00539078903858778,
+        "std": 0.0076237269702630565,
+        "n_seeds": 3
+      },
+      "abnormal_f1": {
+        "mean": 0.05212763502491872,
+        "std": 0.056561391877701546,
+        "n_seeds": 3
+      },
+      "modes": {
+        "real": {
+          "bleu4": {
+            "mean": 0.0817820323790245,
+            "std": 0.021391311884465254
+          },
+          "ce_micro_f1": {
+            "mean": 0.010822510822510822,
+            "std": 0.015305341584124402
+          },
+          "ce_macro_f1": {
+            "mean": 0.00539078903858778,
+            "std": 0.0076237269702630565
+          },
+          "abnormal_f1": {
+            "mean": 0.05212763502491872,
+            "std": 0.056561391877701546
+          }
+        },
+        "shuffled": {
+          "bleu4": {
+            "mean": 0.07641645891287686,
+            "std": 0.01599128295151081
+          },
+          "ce_micro_f1": {
+            "mean": 0.0032467532467532465,
+            "std": 0.004591602475237322
+          },
+          "ce_macro_f1": {
+            "mean": 0.0018270421711784892,
+            "std": 0.0025838278175082056
+          },
+          "abnormal_f1": {
+            "mean": 0.024980249271876143,
+            "std": 0.031064935215187845
+          }
+        },
+        "zero": {
+          "bleu4": {
+            "mean": 0.09633968176411258,
+            "std": 0.028195561869973296
+          },
+          "ce_micro_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "ce_macro_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "abnormal_f1": {
+            "mean": 0.0,
+            "std": 0.0
+          }
+        }
+      }
+    }
+  },
+  "per_finding": {
+    "template": {
+      "f1": {
+        "cardiomegaly": 0.0,
+        "pleural_effusion": 0.0,
+        "pneumothorax": 0.0,
+        "consolidation": 0.0,
+        "edema": 0.0,
+        "atelectasis": 0.0,
+        "opacity": 0.0,
+        "nodule_mass": 0.0,
+        "granuloma": 0.0,
+        "emphysema": 0.0,
+        "fracture": 0.0,
+        "degenerative_spine": 0.0
+      },
+      "support": {
+        "cardiomegaly": 42,
+        "pleural_effusion": 30,
+        "pneumothorax": 4,
+        "consolidation": 54,
+        "edema": 15,
+        "atelectasis": 61,
+        "opacity": 81,
+        "nodule_mass": 33,
+        "granuloma": 72,
+        "emphysema": 50,
+        "fracture": 22,
+        "degenerative_spine": 121
+      }
+    },
+    "retrieval": {
+      "f1": {
+        "cardiomegaly": 0.28888888888888886,
+        "pleural_effusion": 0.14035087719298245,
+        "pneumothorax": 0.0,
+        "consolidation": 0.22988505747126436,
+        "edema": 0.2,
+        "atelectasis": 0.23008849557522124,
+        "opacity": 0.33093525179856115,
+        "nodule_mass": 0.0784313725490196,
+        "granuloma": 0.18840579710144928,
+        "emphysema": 0.2912621359223301,
+        "fracture": 0.05,
+        "degenerative_spine": 0.2702702702702703
+      },
+      "support": {
+        "cardiomegaly": 42,
+        "pleural_effusion": 30,
+        "pneumothorax": 4,
+        "consolidation": 54,
+        "edema": 15,
+        "atelectasis": 61,
+        "opacity": 81,
+        "nodule_mass": 33,
+        "granuloma": 72,
+        "emphysema": 50,
+        "fracture": 22,
+        "degenerative_spine": 121
+      }
+    },
+    "text_only": {
+      "f1": {
+        "cardiomegaly": 0.0,
+        "pleural_effusion": 0.0,
+        "pneumothorax": 0.0,
+        "consolidation": 0.0,
+        "edema": 0.0,
+        "atelectasis": 0.0,
+        "opacity": 0.0,
+        "nodule_mass": 0.0,
+        "granuloma": 0.0,
+        "emphysema": 0.0,
+        "fracture": 0.0,
+        "degenerative_spine": 0.0
+      },
+      "support": {
+        "cardiomegaly": 42,
+        "pleural_effusion": 30,
+        "pneumothorax": 4,
+        "consolidation": 54,
+        "edema": 15,
+        "atelectasis": 61,
+        "opacity": 81,
+        "nodule_mass": 33,
+        "granuloma": 72,
+        "emphysema": 50,
+        "fracture": 22,
+        "degenerative_spine": 121
+      }
+    },
+    "scratch": {
+      "f1": {
+        "cardiomegaly": 0.487195080330983,
+        "pleural_effusion": 0.26890254309609146,
+        "pneumothorax": 0.0,
+        "consolidation": 0.2617941736230693,
+        "edema": 0.31397563676633444,
+        "atelectasis": 0.17287157287157284,
+        "opacity": 0.31427015421893784,
+        "nodule_mass": 0.018518518518518517,
+        "granuloma": 0.06515718191735022,
+        "emphysema": 0.19047619047619047,
+        "fracture": 0.02666666666666667,
+        "degenerative_spine": 0.21517439769866953
+      },
+      "support": {
+        "cardiomegaly": 42,
+        "pleural_effusion": 30,
+        "pneumothorax": 4,
+        "consolidation": 54,
+        "edema": 15,
+        "atelectasis": 61,
+        "opacity": 81,
+        "nodule_mass": 33,
+        "granuloma": 72,
+        "emphysema": 50,
+        "fracture": 22,
+        "degenerative_spine": 121
+      }
+    },
+    "pretrained": {
+      "f1": {
+        "cardiomegaly": 0.014814814814814815,
+        "pleural_effusion": 0.0,
+        "pneumothorax": 0.0,
+        "consolidation": 0.0,
+        "edema": 0.0,
+        "atelectasis": 0.0,
+        "opacity": 0.0,
+        "nodule_mass": 0.0,
+        "granuloma": 0.0,
+        "emphysema": 0.012578616352201257,
+        "fracture": 0.0,
+        "degenerative_spine": 0.037296037296037296
+      },
+      "support": {
+        "cardiomegaly": 42,
+        "pleural_effusion": 30,
+        "pneumothorax": 4,
+        "consolidation": 54,
+        "edema": 15,
+        "atelectasis": 61,
+        "opacity": 81,
+        "nodule_mass": 33,
+        "granuloma": 72,
+        "emphysema": 50,
+        "fracture": 22,
+        "degenerative_spine": 121
+      }
+    }
+  },
+  "bootstrap_seed0": {
+    "template": {
+      "bleu4": {
+        "value": 0.0625193942703316,
+        "lo": 0.05455872341866875,
+        "hi": 0.0708741295447358
+      },
+      "ce_micro_f1": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "ce_macro_f1": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "abnormal_f1": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      }
+    },
+    "retrieval": {
+      "bleu4": {
+        "value": 0.10786578316187781,
+        "lo": 0.09725251873181949,
+        "hi": 0.11825054398392659
+      },
+      "ce_micro_f1": {
+        "value": 0.23605947955390336,
+        "lo": 0.1980343665379962,
+        "hi": 0.2723090602167441
+      },
+      "ce_macro_f1": {
+        "value": 0.19154317889749892,
+        "lo": 0.15507079821227185,
+        "hi": 0.2251081483573869
+      },
+      "abnormal_f1": {
+        "value": 0.6138613861386139,
+        "lo": 0.5663649317534123,
+        "hi": 0.6561051406497622
+      }
+    },
+    "text_only": {
+      "bleu4": {
+        "value": 0.0625193942703316,
+        "lo": 0.05455872341866875,
+        "hi": 0.0708741295447358
+      },
+      "ce_micro_f1": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "ce_macro_f1": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "abnormal_f1": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      }
+    },
+    "scratch": {
+      "bleu4": {
+        "value": 0.1163914994057764,
+        "lo": 0.10517152097904932,
+        "hi": 0.12812577178820445
+      },
+      "ce_micro_f1": {
+        "value": 0.24254473161033796,
+        "lo": 0.20318449279803863,
+        "hi": 0.28242445073103667
+      },
+      "ce_macro_f1": {
+        "value": 0.19087846591547786,
+        "lo": 0.15802583584026209,
+        "hi": 0.22333912659217536
+      },
+      "abnormal_f1": {
+        "value": 0.5692007797270955,
+        "lo": 0.5142717086834734,
+        "hi": 0.6179260225797898
+      }
+    },
+    "pretrained": {
+      "bleu4": {
+        "value": 0.06569253094305878,
+        "lo": 0.057477905456078233,
+        "hi": 0.07432750060831407
+      },
+      "ce_micro_f1": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "ce_macro_f1": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+      },
+      "abnormal_f1": {
+        "value": 0.018404907975460124,
+        "lo": 0.0,
+        "hi": 0.041916167664670656
+      }
+    }
+  },
+  "paired_seed0": {
+    "pretrained_minus_scratch": {
+      "bleu4": {
+        "diff": -0.05069896846271761,
+        "lo": -0.06112234309565221,
+        "hi": -0.039716293405130845,
+        "p_two_sided": 0.0
+      },
+      "ce_micro_f1": {
+        "diff": -0.24254473161033796,
+        "lo": -0.28242445073103667,
+        "hi": -0.20318449279803863,
+        "p_two_sided": 0.0
+      },
+      "abnormal_f1": {
+        "diff": -0.5507958717516354,
+        "lo": -0.6043091993567637,
+        "hi": -0.49275498038921184,
+        "p_two_sided": 0.0
+      }
+    },
+    "scratch_minus_text_only": {
+      "bleu4": {
+        "diff": 0.0538721051354448,
+        "lo": 0.04325658676681458,
+        "hi": 0.06404692952519825,
+        "p_two_sided": 0.0
+      },
+      "ce_micro_f1": {
+        "diff": 0.24254473161033796,
+        "lo": 0.20318449279803863,
+        "hi": 0.28242445073103667,
+        "p_two_sided": 0.0
+      },
+      "abnormal_f1": {
+        "diff": 0.5692007797270955,
+        "lo": 0.5142717086834734,
+        "hi": 0.6179260225797898,
+        "p_two_sided": 0.0
+      }
+    },
+    "pretrained_minus_text_only": {
+      "bleu4": {
+        "diff": 0.0031731366727271865,
+        "lo": 0.0010563983900284657,
+        "hi": 0.006159918107240305,
+        "p_two_sided": 0.0
+      },
+      "ce_micro_f1": {
+        "diff": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_two_sided": 1.0
+      },
+      "abnormal_f1": {
+        "diff": 0.018404907975460124,
+        "lo": 0.0,
+        "hi": 0.041916167664670656,
+        "p_two_sided": 0.097
+      }
+    },
+    "scratch_minus_retrieval": {
+      "bleu4": {
+        "diff": 0.008525716243898585,
+        "lo": -0.004952452556213627,
+        "hi": 0.022348161629198733,
+        "p_two_sided": 0.22
+      },
+      "ce_micro_f1": {
+        "diff": 0.006485252056434604,
+        "lo": -0.04555146611780491,
+        "hi": 0.057863426960529936,
+        "p_two_sided": 0.787
+      },
+      "abnormal_f1": {
+        "diff": -0.044660606411518367,
+        "lo": -0.10369720483530227,
+        "hi": 0.012757043743759537,
+        "p_two_sided": 0.126
+      }
+    },
+    "pretrained_minus_retrieval": {
+      "bleu4": {
+        "diff": -0.04217325221881903,
+        "lo": -0.05335579943781767,
+        "hi": -0.031126472988955104,
+        "p_two_sided": 0.0
+      },
+      "ce_micro_f1": {
+        "diff": -0.23605947955390336,
+        "lo": -0.27230906021674417,
+        "hi": -0.19803436653799622,
+        "p_two_sided": 0.0
+      },
+      "abnormal_f1": {
+        "diff": -0.5954564781631537,
+        "lo": -0.6398215934063323,
+        "hi": -0.5469837071088237,
+        "p_two_sided": 0.0
+      }
+    },
+    "scratch_real_minus_shuffled": {
+      "bleu4": {
+        "diff": 0.020953449442772512,
+        "lo": 0.00855716617476647,
+        "hi": 0.03336848129242371,
+        "p_two_sided": 0.001
+      },
+      "ce_micro_f1": {
+        "diff": 0.14512922465208747,
+        "lo": 0.09815159303457803,
+        "hi": 0.19275825701070687,
+        "p_two_sided": 0.0
+      },
+      "abnormal_f1": {
+        "diff": 0.17153996101364521,
+        "lo": 0.09371720183486233,
+        "hi": 0.24126492497719657,
+        "p_two_sided": 0.0
+      }
+    },
+    "pretrained_real_minus_shuffled": {
+      "bleu4": {
+        "diff": 0.0020118319805580015,
+        "lo": -0.0005446464256628369,
+        "hi": 0.005180175773697818,
+        "p_two_sided": 0.156
+      },
+      "ce_micro_f1": {
+        "diff": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_two_sided": 1.0
+      },
+      "abnormal_f1": {
+        "diff": 0.018404907975460124,
+        "lo": 0.0,
+        "hi": 0.041916167664670656,
+        "p_two_sided": 0.097
+      }
+    }
+  },
+  "changed_by_shuffle": {
+    "scratch": 0.9110764430577223,
+    "pretrained": 0.0452418096723869
+  }
+}

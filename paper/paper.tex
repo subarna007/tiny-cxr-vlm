@@ -1,0 +1,249 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx}
+\usepackage[table]{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figs/}}
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\setlist{itemsep=0.15em,topsep=0.3em}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.3em}{0.5em}
+\titlespacing*{\subsection}{0pt}{0.9em}{0.3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Dahal --- Do small chest X-ray VLMs read the image?}
+\fancyhead[R]{\small\itshape Preprint, not peer reviewed}
+\fancyfoot[C]{\small \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+
+\begin{center}
+{\LARGE\bfseries Does a small chest X-ray report generator read the image? A from-scratch decoder, a pretrained small language model and an image-swap test on IU X-Ray\par}
+\vspace{1.0em}
+{\large Subarna Dahal\par}
+\vspace{0.3em}
+{\small Lalitpur, Nepal\quad$\cdot$\quad \href{mailto:dahalsubarna9@gmail.com}{dahalsubarna9@gmail.com}\par}
+{\small Code and results: \url{https://github.com/subarna007/tiny-cxr-vlm}\par}
+\vspace{0.3em}
+{\small Version of 30 November 2026\par}
+\end{center}
+\vspace{0.4em}
+\noindent\rule{\textwidth}{0.4pt}
+
+{\small
+\textbf{Abstract}
+
+\textbf{Background.} Models that write radiology reports from chest X-rays are often judged by how many words they share with the radiologist's report. On small datasets most reports describe a normal chest, so a model can score well without using the image at all. I asked whether small vision-language models trained on one GPU actually read the X-ray, and whether starting from a pretrained language model helps.
+
+\textbf{Methods.} I used 3,199 IU X-Ray (Open-I) studies with a findings section, split at random into 2,239 training, 319 validation and 641 test studies. A frozen chest X-ray encoder (RAD-DINO) turned the frontal and lateral images into 100 tokens, which a small trained projector passed to one of two language models: TinyGPT, an 11.1M-parameter decoder with its own byte-pair tokenizer, written and trained from scratch on the training reports only, or SmolLM2-135M, a pretrained small language model fine-tuned end to end. I compared them with a text-only TinyGPT, the most common training report and nearest-image retrieval, over three training seeds. Besides BLEU, ROUGE-L and METEOR, I scored clinical correctness with a negation-aware labeler for 12 findings, checked against the dataset's human-coded problem terms. To test grounding I re-ran every image model with another patient's images and with blank image features.
+
+\textbf{Results.} TinyGPT with the image reached a clinical micro-F1 of 0.241 $\pm$ 0.008 (mean $\pm$ SD over seeds; seed 0: 0.243, 95\% CI 0.203--0.282) and BLEU-4 of 0.115. Given another patient's images its clinical F1 fell to 0.084 (paired difference 0.145, 0.098--0.193) and 91\% of its reports changed, so it does use the image. It was level with nearest-image retrieval (0.236; difference 0.006, $-$0.046 to 0.058). The text-only model wrote the same normal report for all 641 studies. The pretrained SmolLM2 model, despite a lower training loss, collapsed to almost the same behaviour: 626 of 641 test reports were that single normal report, its clinical F1 was 0.011 $\pm$ 0.015, and swapping the images changed only 4.5\% of its reports. BLEU-4 ranked the text-only and pretrained models (both 0.082) above the most common report (0.063) although neither found a single abnormality more often than chance.
+
+\textbf{Conclusions.} With a few thousand reports, an 11M-parameter decoder trained from scratch learned to use a frozen medical image encoder, while a 135M pretrained language model, fine-tuned with a standard recipe, learned to ignore it and fell back on its prior. Text-overlap scores and validation loss hid both behaviours; an image-swap test and finding-level scores exposed them in minutes. Such checks should be routine when small medical vision-language models are reported.
+
+\textbf{Keywords:} radiology report generation; chest X-ray; vision-language models; shortcut learning; visual grounding; evaluation; IU X-Ray\par
+}
+\noindent\rule{\textwidth}{0.4pt}
+
+\section{Introduction}
+
+Automatic report generation from chest X-rays is a standard test bed for medical vision-language models \cite{chen2020,liu2023}. The usual benchmark for small-scale work is IU X-Ray \cite{demner2016}, and the usual scores are BLEU \cite{papineni2002}, ROUGE-L \cite{lin2004} and METEOR \cite{banerjee2005}. These count shared words. Because most chest X-rays are normal and normal reports are highly repetitive, a model can earn a respectable score by writing a fluent normal report every time. Clinical-efficacy scores, which compare the findings mentioned in generated and reference reports \cite{liu2019,irvin2019}, were introduced for this reason, but they still do not show directly whether the model looked at the image.
+
+Shortcut learning, where a model succeeds on a benchmark by using a cue other than the one intended, is well documented in medical imaging \cite{geirhos2020}. For report generation the most obvious shortcut is the language prior. A second question is practical: people with one GPU typically attach a small pretrained language model to a frozen image encoder, LLaVA-style \cite{liu2023}, assuming that pretraining helps. Whether that holds with only a few thousand training reports is not obvious.
+
+This paper asks two narrow questions under a fixed, single-GPU budget:
+\begin{quote}
+(1) Does a small report generator's output depend on the image it is given? (2) With about 2,000 training reports, does a pretrained small language model produce more clinically correct reports than a decoder trained from scratch?
+\end{quote}
+The main tool is a simple image-swap test: give every test study another patient's images and see what changes.
+
+\section{Data}
+
+IU X-Ray (Open-I) contains chest X-ray studies from the Indiana Network for Patient Care with de-identified reports \cite{demner2016}. I used the public Kaggle copy (\texttt{raddar/chest-xrays-indiana-university}), which has one row per report and a frontal or lateral label per image. I kept the 3,199 reports with a non-empty findings section and at least one frontal image; 6,142 images were used. The target text was the findings section followed by the impression (dropped when it repeated the findings). Text was lower-cased, de-identification masks (``XXXX'') and list numbers were removed, and punctuation was separated by spaces so that all models were scored on identical tokens.
+
+There is no official split. I used a random 70/10/20 report-level split with a fixed seed shared by every model and training seed: 2,239 training, 319 validation and 641 test studies. The numbers are therefore not directly comparable with papers that use other splits.
+
+\section{Methods}
+
+\textbf{Image tokens.} Each image was encoded once by RAD-DINO \cite{perez2025}, a ViT-B trained with self-supervision on chest X-rays, at its native $518\times518$ resolution. The encoder was frozen. I kept the class token and average-pooled the $37\times37$ patch grid to $7\times7$, giving 50 tokens of width 768 per view, and used the frontal and the lateral view (the frontal view twice when no lateral existed), 100 tokens per study. Encoding all 6,142 images took about four minutes on a T4 GPU.
+
+\textbf{Projector.} LayerNorm, a linear layer to the language model's width, GELU and a second linear layer, plus learned view and position embeddings. The projected image tokens form a prefix before the report.
+
+\textbf{TinyGPT (from scratch).} A pre-LayerNorm GPT-style decoder \cite{radford2019,vaswani2017} with 6 layers, width 384, 6 heads, learned positions and tied input and output embeddings: 11.1M parameters. It uses a prefix-LM mask, so the 100 image tokens attend to each other in both directions and report tokens attend causally. Its byte-pair-encoding tokenizer \cite{sennrich2016} (1,024 tokens) was written for this project and trained on the training reports only, so the model saw no text from outside IU X-Ray.
+
+\textbf{Pretrained LM.} SmolLM2-135M \cite{allal2025} (134.5M parameters, vocabulary 49,152), fully fine-tuned together with the projector, receiving the image tokens through its input embeddings.
+
+\textbf{Baselines.} (i) \emph{Text-only TinyGPT}: the same model and training with no image prefix, which can learn only the report prior. (ii) \emph{Template}: the most frequent training report for every study. (iii) \emph{Retrieval}: the report of the training study whose frontal RAD-DINO class token is most similar (cosine) to the test study's.
+
+\textbf{Training.} Next-token cross-entropy on report tokens; AdamW ($\beta=(0.9,0.95)$, weight decay 0.05), cosine schedule with 5\% warm-up, fp16 mixed precision, gradient clipping at 1.0, and early stopping on validation loss with patience 8. TinyGPT: learning rate $5\times10^{-4}$, batch 32, up to 60 epochs. SmolLM2: learning rate $5\times10^{-5}$ for the LM and $10^{-3}$ for the projector, batch 16, up to 15 epochs. These are common defaults and were not tuned. Each configuration was trained with seeds 0, 1 and 2. A TinyGPT run took about 1.6 minutes and a SmolLM2 run about 13 minutes on one T4.
+
+\textbf{Decoding.} Greedy, at most 120 new tokens, with trigram repetition blocking, identical for all models. Outputs of SmolLM2 were normalised with the same text cleaning as the references.
+
+\textbf{Clinical labeler.} A rule-based, negation-aware labeler marks 12 findings as present or absent in any report: cardiomegaly, pleural effusion, pneumothorax, consolidation, edema, atelectasis, opacity, nodule or mass, granuloma, emphysema, fracture and degenerative spine changes. A mention counts as negative when a negation cue (``no'', ``without'', ``negative for'', ``free of'', \ldots) precedes it in the same clause or a cue such as ``not seen'' follows it; uncertain mentions count as positive, as in CheXpert \cite{irvin2019}. I compared it with the human-coded \texttt{Problems} terms of all 3,199 reports (Table~\ref{tab:labeler}). Agreement was high for most findings (F1 0.76--0.97). For emphysema and degenerative spine changes precision was low (0.39 and 0.20) because the coders often did not record findings that the text mentions, such as hyperinflation or osteophytes; recall was above 0.94 for every finding.
+
+\begin{table}[H]
+\centering\small
+\caption{Labeler against the human-coded \texttt{Problems} field, all 3,199 reports.}
+\label{tab:labeler}
+\begin{tabular}{@{}l c c c r | l c c c r@{}}
+\toprule
+Finding & P & R & F1 & $n$ & Finding & P & R & F1 & $n$ \\
+\midrule
+Cardiomegaly & 0.95 & 0.90 & 0.93 & 265 & Opacity & 0.98 & 0.96 & 0.97 & 365 \\
+Pleural effusion & 0.79 & 0.92 & 0.85 & 107 & Nodule / mass & 0.57 & 0.98 & 0.72 & 89 \\
+Pneumothorax & 0.82 & 0.88 & 0.85 & 16 & Granuloma & 0.94 & 0.99 & 0.96 & 341 \\
+Consolidation & 0.66 & 0.99 & 0.79 & 156 & Emphysema & 0.39 & 0.99 & 0.56 & 93 \\
+Edema & 0.77 & 0.76 & 0.76 & 74 & Fracture & 0.75 & 0.98 & 0.85 & 79 \\
+Atelectasis & 0.84 & 0.97 & 0.90 & 251 & Degenerative spine & 0.20 & 0.95 & 0.33 & 112 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Metrics.} Corpus BLEU-1 and BLEU-4 with a corpus brevity penalty, mean sentence ROUGE-L ($\beta=1.2$) and METEOR. From the labeler: micro-F1 over all (study, finding) pairs, macro-F1 over findings present in the test set, and F1 for calling a study abnormal (any finding present). \emph{Distinct} is the fraction of test reports that differ from every other generated report. I report mean $\pm$ SD over the three seeds, and for seed 0 95\% bootstrap intervals from 2,000 resamples of test studies \cite{efron1993}; differences between models use the same resamples (paired).
+
+\textbf{Grounding test.} Every image model was evaluated three times: with the study's own images; with \emph{shuffled} images, where each test study received the images of another test study (a random cycle, so no study kept its own); and with \emph{zero} image features. If the reports do not change, the model is not using the image. Blank features are far outside the training distribution, so the shuffled condition is the cleaner test.
+
+\section{Results}
+
+\begin{table}[H]
+\centering\small
+\caption{Test-set results, 641 studies, with the correct images. Mean $\pm$ SD over three training seeds (one run for the deterministic baselines).}
+\label{tab:main}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l r c c c c c c c@{}}
+\toprule
+Model & Params & BLEU-1 & BLEU-4 & ROUGE-L & CE micro-F1 & CE macro-F1 & Abnormal F1 & Distinct \\
+\midrule
+Template & -- & 0.193 & 0.063 & 0.326 & 0.000 & 0.000 & 0.000 & 0.002 \\
+Retrieval (RAD-DINO) & -- & \textbf{0.398} & 0.108 & 0.322 & 0.236 & 0.192 & \textbf{0.614} & \textbf{0.708} \\
+Text-only TinyGPT & 11.1M & 0.255 $\pm$ .087 & 0.082 $\pm$ .027 & 0.336 $\pm$ .013 & 0.000 & 0.000 & 0.000 & 0.002 \\
+TinyGPT + RAD-DINO & 11.1M & 0.364 $\pm$ .017 & \textbf{0.115} $\pm$ .003 & \textbf{0.340} $\pm$ .006 & \textbf{0.241} $\pm$ .008 & \textbf{0.195} $\pm$ .003 & 0.537 $\pm$ .034 & 0.398 $\pm$ .029 \\
+SmolLM2-135M + RAD-DINO & 134.5M & 0.249 $\pm$ .060 & 0.082 $\pm$ .021 & 0.335 $\pm$ .008 & 0.011 $\pm$ .015 & 0.005 $\pm$ .008 & 0.052 $\pm$ .057 & 0.069 $\pm$ .071 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{The from-scratch model reads the image.} TinyGPT with RAD-DINO had the best BLEU-4, ROUGE-L and clinical F1 of the generative models (Table~\ref{tab:main}, Fig.~\ref{fig:main}). Its clinical micro-F1 of 0.241 compares with 0 for the text-only model trained identically, a paired difference of 0.243 (0.203--0.282) for seed 0. It was level with nearest-image retrieval on clinical F1 (difference 0.006, $-$0.046 to 0.058) and on BLEU-4 (0.009, $-$0.005 to 0.022), while retrieval called abnormal studies more often and wrote more varied reports.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_bleu_vs_clinical.png}
+\caption{BLEU-4 and clinical micro-F1 for each model (mean over seeds; bars show the SD). The text-only and pretrained models gain BLEU over the template but find almost no findings.}
+\label{fig:main}
+\end{figure}
+
+\textbf{The image-swap test confirms it.} Given another patient's images, TinyGPT's clinical F1 fell from 0.241 to 0.084 $\pm$ 0.010 (seed-0 paired difference 0.145, 0.098--0.193; Fig.~\ref{fig:grounding}), its abnormal F1 fell by 0.172 (0.094--0.241), and 91\% of its 641 reports changed. With blank features it mostly produced garbled text (BLEU-4 0.042), as expected for inputs it never saw.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_grounding.png}
+\caption{Grounding test: clinical micro-F1 with the correct images, another study's images, and blank image features (mean over seeds). The dashed line is the text-only model.}
+\label{fig:grounding}
+\end{figure}
+
+\textbf{The pretrained model learned to ignore the image.} SmolLM2 reached a much lower validation loss per token than TinyGPT (1.13 against 1.72; the tokenizers differ, so the numbers are only roughly comparable), but at test time it behaved almost exactly like the text-only model. For seed 0, 626 of 641 generated reports were the same sentence, ``the heart is normal in size. the mediastinum is unremarkable. the lungs are clear. no acute disease.'', which is also the most common training report and the only output of the text-only model. Its clinical F1 was 0.011 $\pm$ 0.015, and shuffling the images changed only 4.5\% of its reports, with no measurable change in BLEU-4 (0.002, $-$0.001 to 0.005) or clinical F1. All three seeds stopped at epoch 4, after which validation loss rose quickly (Fig.~\ref{fig:curves}).
+
+\textbf{Text-overlap scores and loss hide this.} BLEU-4 placed the text-only and pretrained models (0.082) above the template (0.063), and ROUGE-L hardly separated any model (0.322--0.340), although the template, text-only and pretrained models found almost no abnormality. The validation loss was also misleading: the text-only TinyGPT reached a \emph{lower} validation loss than TinyGPT with the image (1.67 against 1.72), because predicting the frequent normal phrasing well is worth more, per token, than getting the rarer findings right.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig_per_finding.png}
+\caption{Per-finding F1 on the test set (mean over seeds), sorted by the number of test studies with the finding.}
+\label{fig:perfinding}
+\end{figure}
+
+\textbf{Which findings?} TinyGPT did best on cardiomegaly (F1 0.49), edema (0.31), opacity (0.31), pleural effusion (0.27) and consolidation (0.26), and worst on small or rare findings: nodule or mass (0.02), fracture (0.03), granuloma (0.07) and pneumothorax (0; 4 test cases) (Fig.~\ref{fig:perfinding}). Retrieval was better on granuloma, emphysema, nodules and degenerative changes, which suggests that the projector's 7$\times$7 pooling throws away the small details these findings depend on.
+
+\textbf{What the reports look like.} Table~\ref{tab:example} shows one test study. TinyGPT finds the enlarged heart and the interstitial opacities and names edema, but it also invents bilateral effusions, contradicts itself about consolidation and writes ungrammatical phrases. With another patient's images it writes a normal report.
+
+\begin{table}[H]
+\centering\small
+\caption{One test study (seed 0). Text as normalised for scoring.}
+\label{tab:example}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Reference & heart size is mildly enlarged. there are diffusely increased interstitial opacities bilaterally. no focal consolidation, pneumothorax, or pleural effusion. no acute bony abnormality. findings concerning for interstitial edema or infection. \\
+TinyGPT + RAD-DINO & there is a moderate cardiomegaly. there is no pneumothorax. there are bilateral pleural effusion. there mild interstitial opacities in the right lower lobe opacities, may represent small right greater than right, most suggestive of consolidation, most consistent with no focal consolidation. no acute bony abnormality. cardiomegaly and pulmonary edema. \\
+Same, other patient's images & the cardiomediastinal silhouette is within normal limits for appearance. no focal areas of pulmonary consolidation. no pneumothorax. no pleural effusion. the thoracic spine appears intact. no acute intrathoracic abnormality. \\
+SmolLM2-135M + RAD-DINO & the heart is normal in size. the mediastinum is unremarkable. the lungs are clear. no acute disease. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_curves.png}
+\caption{Validation loss per token for every run. SmolLM2 uses a different tokenizer, so its curve is on a different scale.}
+\label{fig:curves}
+\end{figure}
+
+\section{Discussion}
+
+The two questions have clear answers in this setting. First, an 11M-parameter decoder trained only on IU X-Ray reports does use the image: its reports change for 91\% of studies and lose most of their clinical correctness when the image belongs to someone else. Second, a 135M pretrained language model, fine-tuned with a standard recipe, does \emph{not}: it converges on the single most likely normal report and ignores whatever image it receives.
+
+A likely explanation is that the pretrained model can lower its training loss fastest by learning the report style, which its pretraining makes easy, while the randomly initialised projector has not yet produced image tokens the model can use. By the time validation loss starts to rise (epoch 4) the model has settled on the prior. TinyGPT, which has to learn the language from scratch, learns language and image together. This is a statement about one recipe, not about pretrained models in general. Two-stage training, which first aligns the projector with the language model frozen \cite{liu2023}, a frozen LM with low-rank adapters, a lower LM learning rate, or sampling instead of greedy decoding may all give the image a chance; testing them is the obvious next step.
+
+For evaluation, the results support three habits. Report a template baseline and a text-only model, since BLEU and ROUGE-L could not separate either from a model that reads the image. Report finding-level scores and the fraction of distinct reports, since a model that writes one report for everything is easy to miss in a table of averages. And run an image-swap test: it takes one extra evaluation pass and answers directly whether the image matters. Validation loss is not a substitute, since in this study it preferred the text-only model.
+
+Finally, nearest-image retrieval was as good as the best generative model on clinical F1. At this data scale a frozen medical encoder plus a lookup is a strong, honest baseline, and a generator should be expected to beat it before its extra complexity is justified.
+
+\section{What can be explored next}
+\begin{itemize}
+\item \textbf{Fixing the pretrained model.} Two-stage training (projector first, LM frozen), LoRA, lower LM learning rates and more image tokens, each checked with the same image-swap test.
+\item \textbf{Finer image tokens.} Less pooling, or cross-attention to the full patch grid, to help small findings such as nodules and fractures.
+\item \textbf{Better clinical scoring.} CheXbert-style learned labelers and newer report metrics, and a radiologist's reading of a sample of reports.
+\item \textbf{Larger data.} MIMIC-CXR (credentialed access) to see whether the pretrained model's collapse disappears with ten times more reports.
+\item \textbf{Grounding during training.} Penalise reports that do not change when the image is swapped, or train with hard negative images.
+\end{itemize}
+
+\section{Limitations}
+One small, single-institution dataset; a random report-level split, so a patient could in principle appear in both training and test data; a rule-based labeler that is imperfect for some findings (Table~\ref{tab:labeler}); hyperparameters that were not tuned, especially for SmolLM2; greedy decoding only; and one frozen image encoder. The clinical F1 values are low in absolute terms for every model, and no model here is suitable for clinical use.
+
+\section{Conclusion}
+On IU X-Ray, an 11M-parameter language model trained from scratch on 2,239 reports learned to use a frozen chest X-ray encoder (clinical micro-F1 0.241, falling to 0.084 with another patient's images), whereas a 135M pretrained model fine-tuned with a standard recipe ignored the image and wrote the same normal report for 98\% of studies. BLEU, ROUGE-L and validation loss did not reveal this; an image-swap test and finding-level scores did.
+
+\section*{Data and code availability}
+IU X-Ray is publicly available from Open-I and as a Kaggle dataset; it belongs to its original authors. All code, per-study generated reports for every model, seed and image condition, metrics, training logs and figures are at \url{https://github.com/subarna007/tiny-cxr-vlm}.
+
+\begin{thebibliography}{99}\small
+\bibitem{chen2020} Chen Z, Song Y, Chang TH, Wan X. Generating radiology reports via memory-driven Transformer. In: EMNLP 2020. p. 1439--1449.
+\bibitem{liu2023} Liu H, Li C, Wu Q, Lee YJ. Visual instruction tuning. In: NeurIPS 2023.
+\bibitem{demner2016} Demner-Fushman D, Kohli MD, Rosenman MB, Shooshan SE, Rodriguez L, Antani S, et al. Preparing a collection of radiology examinations for distribution and retrieval. Journal of the American Medical Informatics Association. 2016;23(2):304--310.
+\bibitem{papineni2002} Papineni K, Roukos S, Ward T, Zhu WJ. BLEU: a method for automatic evaluation of machine translation. In: ACL 2002. p. 311--318.
+\bibitem{lin2004} Lin CY. ROUGE: a package for automatic evaluation of summaries. In: Text Summarization Branches Out, ACL Workshop 2004. p. 74--81.
+\bibitem{banerjee2005} Banerjee S, Lavie A. METEOR: an automatic metric for MT evaluation with improved correlation with human judgments. In: ACL Workshop on Intrinsic and Extrinsic Evaluation Measures 2005. p. 65--72.
+\bibitem{liu2019} Liu G, Hsu TMH, McDermott M, Boag W, Weng WH, Szolovits P, et al. Clinically accurate chest X-ray report generation. In: Machine Learning for Healthcare 2019. p. 249--269.
+\bibitem{irvin2019} Irvin J, Rajpurkar P, Ko M, Yu Y, Ciurea-Ilcus S, Chute C, et al. CheXpert: a large chest radiograph dataset with uncertainty labels and expert comparison. In: AAAI 2019. p. 590--597.
+\bibitem{geirhos2020} Geirhos R, Jacobsen JH, Michaelis C, Zemel R, Brendel W, Bethge M, et al. Shortcut learning in deep neural networks. Nature Machine Intelligence. 2020;2:665--673.
+\bibitem{perez2025} P\'erez-Garc\'ia F, Sharma H, Bond-Taylor S, Bouzid K, Salvatelli V, Ilse M, et al. Exploring scalable medical image encoders beyond text supervision. Nature Machine Intelligence. 2025;7:119--130.
+\bibitem{radford2019} Radford A, Wu J, Child R, Luan D, Amodei D, Sutskever I. Language models are unsupervised multitask learners. OpenAI technical report; 2019.
+\bibitem{vaswani2017} Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, et al. Attention is all you need. In: NeurIPS 2017.
+\bibitem{sennrich2016} Sennrich R, Haddow B, Birch A. Neural machine translation of rare words with subword units. In: ACL 2016. p. 1715--1725.
+\bibitem{allal2025} Ben Allal L, Lozhkov A, Bakouch E, Mart\'in Bl\'azquez G, Penedo G, Tunstall L, et al. SmolLM2: when smol goes big --- data-centric training of a small language model. arXiv:2502.02737; 2025.
+\bibitem{efron1993} Efron B, Tibshirani RJ. An introduction to the bootstrap. Chapman and Hall; 1993.
+\end{thebibliography}
+
+\end{document}

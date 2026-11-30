@@ -1,0 +1,322 @@
+{
+  "run": "scratch_rad-dino_seed1",
+  "variant": "scratch",
+  "encoder": "microsoft/rad-dino",
+  "seed": 1,
+  "best_val_loss": 1.7052725994474836,
+  "lm_params": 11143680,
+  "modes": {
+    "real": {
+      "bleu1": 0.34027675507672245,
+      "bleu2": 0.22232541688415502,
+      "bleu3": 0.15464614522645737,
+      "bleu4": 0.11121688388977029,
+      "rouge_l": 0.34778466383793916,
+      "meteor": 0.3286867938636342,
+      "ce_micro_precision": 0.35842293906810035,
+      "ce_micro_recall": 0.17094017094017094,
+      "ce_micro_f1": 0.23148148148148148,
+      "ce_macro_f1": 0.19861217650193416,
+      "abnormal_precision": 0.7876712328767124,
+      "abnormal_recall": 0.3560371517027864,
+      "abnormal_f1": 0.490405117270789,
+      "per_finding": {
+        "cardiomegaly": {
+          "precision": 0.4444444444444444,
+          "recall": 0.47619047619047616,
+          "f1": 0.45977011494252873,
+          "support": 42,
+          "predicted": 45
+        },
+        "pleural_effusion": {
+          "precision": 0.30303030303030304,
+          "recall": 0.3333333333333333,
+          "f1": 0.31746031746031744,
+          "support": 30,
+          "predicted": 33
+        },
+        "pneumothorax": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4,
+          "predicted": 3
+        },
+        "consolidation": {
+          "precision": 0.36,
+          "recall": 0.16666666666666666,
+          "f1": 0.2278481012658228,
+          "support": 54,
+          "predicted": 25
+        },
+        "edema": {
+          "precision": 0.4,
+          "recall": 0.26666666666666666,
+          "f1": 0.32,
+          "support": 15,
+          "predicted": 10
+        },
+        "atelectasis": {
+          "precision": 0.35714285714285715,
+          "recall": 0.08196721311475409,
+          "f1": 0.13333333333333333,
+          "support": 61,
+          "predicted": 14
+        },
+        "opacity": {
+          "precision": 0.5333333333333333,
+          "recall": 0.19753086419753085,
+          "f1": 0.2882882882882883,
+          "support": 81,
+          "predicted": 30
+        },
+        "nodule_mass": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 33,
+          "predicted": 0
+        },
+        "granuloma": {
+          "precision": 0.15,
+          "recall": 0.041666666666666664,
+          "f1": 0.06521739130434782,
+          "support": 72,
+          "predicted": 20
+        },
+        "emphysema": {
+          "precision": 0.65,
+          "recall": 0.26,
+          "f1": 0.37142857142857144,
+          "support": 50,
+          "predicted": 20
+        },
+        "fracture": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 22,
+          "predicted": 0
+        },
+        "degenerative_spine": {
+          "precision": 0.25316455696202533,
+          "recall": 0.1652892561983471,
+          "f1": 0.2,
+          "support": 121,
+          "predicted": 79
+        }
+      },
+      "distinct_reports": 0.37753510140405616,
+      "mean_length": 31.474258970358814,
+      "n": 641
+    },
+    "shuffled": {
+      "bleu1": 0.31595996453992864,
+      "bleu2": 0.19786183284582276,
+      "bleu3": 0.13314075552685417,
+      "bleu4": 0.0926740529940191,
+      "rouge_l": 0.32107611114221324,
+      "meteor": 0.2999170758363136,
+      "ce_micro_precision": 0.11469534050179211,
+      "ce_micro_recall": 0.0547008547008547,
+      "ce_micro_f1": 0.07407407407407408,
+      "ce_macro_f1": 0.0458367407372019,
+      "abnormal_precision": 0.541095890410959,
+      "abnormal_recall": 0.24458204334365324,
+      "abnormal_f1": 0.3368869936034115,
+      "per_finding": {
+        "cardiomegaly": {
+          "precision": 0.08888888888888889,
+          "recall": 0.09523809523809523,
+          "f1": 0.09195402298850575,
+          "support": 42,
+          "predicted": 45
+        },
+        "pleural_effusion": {
+          "precision": 0.09090909090909091,
+          "recall": 0.1,
+          "f1": 0.09523809523809525,
+          "support": 30,
+          "predicted": 33
+        },
+        "pneumothorax": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4,
+          "predicted": 3
+        },
+        "consolidation": {
+          "precision": 0.04,
+          "recall": 0.018518518518518517,
+          "f1": 0.02531645569620253,
+          "support": 54,
+          "predicted": 25
+        },
+        "edema": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 15,
+          "predicted": 10
+        },
+        "atelectasis": {
+          "precision": 0.21428571428571427,
+          "recall": 0.04918032786885246,
+          "f1": 0.08000000000000002,
+          "support": 61,
+          "predicted": 14
+        },
+        "opacity": {
+          "precision": 0.1,
+          "recall": 0.037037037037037035,
+          "f1": 0.05405405405405406,
+          "support": 81,
+          "predicted": 30
+        },
+        "nodule_mass": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 33,
+          "predicted": 0
+        },
+        "granuloma": {
+          "precision": 0.1,
+          "recall": 0.027777777777777776,
+          "f1": 0.04347826086956522,
+          "support": 72,
+          "predicted": 20
+        },
+        "emphysema": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 50,
+          "predicted": 20
+        },
+        "fracture": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 22,
+          "predicted": 0
+        },
+        "degenerative_spine": {
+          "precision": 0.20253164556962025,
+          "recall": 0.1322314049586777,
+          "f1": 0.16,
+          "support": 121,
+          "predicted": 79
+        }
+      },
+      "distinct_reports": 0.37753510140405616,
+      "mean_length": 31.474258970358814,
+      "n": 641
+    },
+    "zero": {
+      "bleu1": 0.34472210277819343,
+      "bleu2": 0.20821029310394498,
+      "bleu3": 0.13727204566350698,
+      "bleu4": 0.09152907476272965,
+      "rouge_l": 0.3452571433392726,
+      "meteor": 0.3440640967132034,
+      "ce_micro_precision": 0.18876755070202808,
+      "ce_micro_recall": 0.20683760683760682,
+      "ce_micro_f1": 0.19738988580750408,
+      "ce_macro_f1": 0.02646544181977253,
+      "abnormal_precision": 0.5039001560062403,
+      "abnormal_recall": 1.0,
+      "abnormal_f1": 0.6701244813278009,
+      "per_finding": {
+        "cardiomegaly": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 42,
+          "predicted": 0
+        },
+        "pleural_effusion": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 30,
+          "predicted": 0
+        },
+        "pneumothorax": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4,
+          "predicted": 0
+        },
+        "consolidation": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 54,
+          "predicted": 0
+        },
+        "edema": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 15,
+          "predicted": 0
+        },
+        "atelectasis": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 61,
+          "predicted": 0
+        },
+        "opacity": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 81,
+          "predicted": 0
+        },
+        "nodule_mass": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 33,
+          "predicted": 0
+        },
+        "granuloma": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 72,
+          "predicted": 0
+        },
+        "emphysema": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 50,
+          "predicted": 0
+        },
+        "fracture": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 22,
+          "predicted": 0
+        },
+        "degenerative_spine": {
+          "precision": 0.18876755070202808,
+          "recall": 1.0,
+          "f1": 0.31758530183727035,
+          "support": 121,
+          "predicted": 641
+        }
+      },
+      "distinct_reports": 0.0015600624024961,
+      "mean_length": 32.0,
+      "n": 641
+    }
+  }
+}

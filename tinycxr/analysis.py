@@ -131,9 +131,9 @@ def figures(summary, per_finding, curves, out):
         errs = [summary[f][key]["std"] for f in fams]
         ax.barh([LABELS[f] for f in fams], vals, xerr=errs, color=[COLORS[f] for f in fams], height=0.6,
                 error_kw={"ecolor": INK, "elinewidth": 0.8, "capsize": 2})
-        for y, v in enumerate(vals):
-            ax.text(v + max(vals) * 0.03, y, f"{v:.3f}", va="center", fontsize=9, color=INK)
-        ax.set_xlim(0, max(vals) * 1.3 + 1e-6)
+        for y, (v, e) in enumerate(zip(vals, errs)):
+            ax.text(v + e + max(vals) * 0.03, y, f"{v:.3f}", va="center", fontsize=9, color=INK)
+        ax.set_xlim(0, max(v + e for v, e in zip(vals, errs)) * 1.25 + 1e-6)
         ax.set_title(title, loc="left", fontsize=10.5, color=INK, fontweight="bold")
     axes[0].tick_params(axis="y", labelcolor=INK)
     fig.tight_layout()
@@ -169,7 +169,7 @@ def figures(summary, per_finding, curves, out):
     show = [f for f in ("retrieval", "scratch", "pretrained") if f in per_finding]
     support = per_finding[show[0]]["support"] if show else {}
     names = sorted(NAMES, key=lambda k: -support.get(k, 0))
-    fig, ax = plt.subplots(figsize=(10, 3.6), facecolor=SURFACE)
+    fig, ax = plt.subplots(figsize=(11, 3.8), facecolor=SURFACE)
     _style(ax)
     ax.xaxis.grid(False)
     ax.yaxis.grid(True, color=GRID, linewidth=0.8)
@@ -178,7 +178,7 @@ def figures(summary, per_finding, curves, out):
         ax.bar(np.arange(len(names)) + (i - (len(show) - 1) / 2) * w, [per_finding[f]["f1"][k] for k in names], w,
                color=COLORS[f], label=LABELS[f])
     ax.set_xticks(range(len(names)))
-    ax.set_xticklabels([f"{k.replace('_', ' ')}\n(n={support.get(k, 0)})" for k in names], fontsize=7.5, color=INK)
+    ax.set_xticklabels([f"{k.replace('_', chr(10))}\n(n={support.get(k, 0)})" for k in names], fontsize=7.5, color=INK)
     ax.set_ylabel("F1", color=MUTED)
     ax.legend(frameon=False, fontsize=8.5)
     ax.set_title("Per-finding F1 on the test set (mean over seeds)", loc="left", fontsize=10.5, color=INK,
