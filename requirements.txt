@@ -1,0 +1,9 @@
+torch>=2.1
+transformers>=4.44
+pandas
+numpy
+pillow
+tqdm
+matplotlib
+nltk
+pytest
