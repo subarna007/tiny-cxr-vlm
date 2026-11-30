@@ -110,7 +110,7 @@ class ReportGenerator(nn.Module):
         if variant == "pretrained":
             from transformers import AutoModelForCausalLM
 
-            self.lm = AutoModelForCausalLM.from_pretrained(lm_name)
+            self.lm = AutoModelForCausalLM.from_pretrained(lm_name, torch_dtype=torch.float32)  # fp32 master weights for AMP
             width = self.lm.get_input_embeddings().embedding_dim
         else:
             self.lm = TinyGPT(vocab_size, d_model, n_layer, n_head, max_len, dropout)
