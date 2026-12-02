@@ -54,6 +54,9 @@ def parse():
     ap.add_argument("--weight-decay", type=float, default=0.05)
     ap.add_argument("--warmup", type=float, default=0.05, help="fraction of steps")
     ap.add_argument("--patience", type=int, default=8, help="early stopping on validation loss")
+    ap.add_argument("--stage1-epochs", type=int, default=0,
+                    help="two-stage training: for the first N epochs only the projector is trained "
+                         "(language model frozen), then everything is trained together")
     ap.add_argument("--max-new-tokens", type=int, default=120)
     ap.add_argument("--no-repeat-ngram", type=int, default=3)
     ap.add_argument("--workers", type=int, default=2)
@@ -87,7 +90,7 @@ def param_groups(model, args):
     groups = [
         {"params": decay, "lr": args.lr, "weight_decay": args.weight_decay},
         {"params": no_decay, "lr": args.lr, "weight_decay": 0.0},
-        {"params": proj, "lr": args.lr_proj, "weight_decay": args.weight_decay},
+        {"params": proj, "lr": args.lr_proj, "weight_decay": args.weight_decay, "is_proj": True},
     ]
     return [g for g in groups if g["params"]]
 
@@ -160,8 +163,9 @@ def main():
         t0, tot, n = time.time(), 0.0, 0
         for b in tr:
             frac = step / warm if step < warm else 0.5 * (1 + math.cos(math.pi * (step - warm) / max(1, total - warm)))
+            frozen_lm = ep <= args.stage1_epochs
             for g, lr in zip(opt.param_groups, base):
-                g["lr"] = lr * frac
+                g["lr"] = 0.0 if (frozen_lm and not g.get("is_proj")) else lr * frac
             f = b["feats"].to(device, non_blocking=True) if "feats" in b else None
             with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=device.type == "cuda"):
                 loss = model(f, b["ids"].to(device), b["attn"].to(device))
@@ -178,6 +182,14 @@ def main():
         w.writerow([ep, round(tot / n, 4), round(vl, 4), round(time.time() - t0, 1)])
         log.flush()
         print(f"epoch {ep:3d}  train {tot / n:.4f}  val {vl:.4f}")
+        if ep <= args.stage1_epochs:          # stage 1: keep the best checkpoint but do not stop early
+            if vl < best - 1e-4:
+                best = vl
+                torch.save({k: v.half() if v.is_floating_point() else v for k, v in model.state_dict().items()},
+                           run / "best.pt")
+            continue
+        if ep == args.stage1_epochs + 1 and args.stage1_epochs:
+            best = float("inf")                # stage 2 starts its own early-stopping record
         if vl < best - 1e-4:
             best, bad = vl, 0
             torch.save({k: v.half() if v.is_floating_point() else v for k, v in model.state_dict().items()},
