@@ -21,15 +21,15 @@ from .labeler import NAMES, is_abnormal, label_report
 
 SURFACE, INK, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 COLORS = {"template": "#b9b7b0", "retrieval": "#8f8c84", "text_only": "#eb6834",
-          "scratch": "#2a78d6", "pretrained": "#1baf7a"}
+          "scratch": "#2a78d6", "pretrained": "#1baf7a", "pretrained2stage": "#8a5cd0"}
 LABELS = {"template": "Template (most common report)", "retrieval": "Nearest-image retrieval",
           "text_only": "Text-only TinyGPT", "scratch": "TinyGPT + RAD-DINO",
-          "pretrained": "SmolLM2-135M + RAD-DINO"}
-ORDER = ["template", "retrieval", "text_only", "scratch", "pretrained"]
+          "pretrained": "SmolLM2-135M, one-stage", "pretrained2stage": "SmolLM2-135M, two-stage"}
+ORDER = ["template", "retrieval", "text_only", "scratch", "pretrained", "pretrained2stage"]
 
 
 def family(run_name: str) -> str:
-    return next(f for f in ORDER if run_name.startswith(f))
+    return next(f for f in sorted(ORDER, key=len, reverse=True) if run_name.startswith(f))
 
 
 # ------------------------------------------------------------ per-report statistics
@@ -141,7 +141,7 @@ def figures(summary, per_finding, curves, out):
     plt.close(fig)
 
     # 2. grounding test
-    img_fams = [f for f in ("scratch", "pretrained") if f in summary and "shuffled" in summary[f]["modes"]]
+    img_fams = [f for f in ("scratch", "pretrained", "pretrained2stage") if f in summary and "shuffled" in summary[f]["modes"]]
     if img_fams:
         fig, ax = plt.subplots(figsize=(7.5, 3.0), facecolor=SURFACE)
         _style(ax)
@@ -166,7 +166,7 @@ def figures(summary, per_finding, curves, out):
         plt.close(fig)
 
     # 3. per-finding F1
-    show = [f for f in ("retrieval", "scratch", "pretrained") if f in per_finding]
+    show = [f for f in ("retrieval", "scratch", "pretrained", "pretrained2stage") if f in per_finding]
     support = per_finding[show[0]]["support"] if show else {}
     names = sorted(NAMES, key=lambda k: -support.get(k, 0))
     fig, ax = plt.subplots(figsize=(11, 3.8), facecolor=SURFACE)
@@ -254,13 +254,14 @@ def main():
     stats = {"summary": summary, "per_finding": per_finding,
              "bootstrap_seed0": {f: bootstrap(s, args.n_boot) for f, s in seed0_stats.items()}, "paired_seed0": {}}
     pairs = [("pretrained", "scratch"), ("scratch", "text_only"), ("pretrained", "text_only"),
-             ("scratch", "retrieval"), ("pretrained", "retrieval")]
+             ("scratch", "retrieval"), ("pretrained", "retrieval"),
+             ("pretrained2stage", "pretrained"), ("pretrained2stage", "scratch"), ("pretrained2stage", "text_only")]
     for a, b in pairs:
         if a in seed0_stats and b in seed0_stats:
             stats["paired_seed0"][f"{a}_minus_{b}"] = {k: paired(seed0_stats[a], seed0_stats[b], k, args.n_boot)
                                                        for k in ("bleu4", "ce_micro_f1", "abnormal_f1")}
     # grounding: real vs shuffled on identical studies, seed 0
-    for f in ("scratch", "pretrained"):
+    for f in ("scratch", "pretrained", "pretrained2stage"):
         r0 = next((r for r in by_fam.get(f, []) if r.name.endswith("seed0")), None)
         if r0 and (r0 / "predictions_shuffled.csv").exists():
             dr, ds = (pd.read_csv(r0 / f"predictions_{m}.csv").fillna("") for m in ("real", "shuffled"))

@@ -10,7 +10,7 @@
 
 **TinyGPT + RAD-DINO:** the cardiomediastinal silhouette is normal in size and contour . no focal consolidation , pneumothorax or large pleural effusion . negative for acute bone abnormality . negative .
 
-**SmolLM2-135M + RAD-DINO:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
+**SmolLM2-135M, one-stage:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
 
 ## Study 1970
 
@@ -22,7 +22,7 @@
 
 **TinyGPT + RAD-DINO:** the cardiomediastinal silhouette is within normal limits for appearance . no focal areas of pulmonary consolidation . no pneumothorax . no pleural effusion . the thoracic spine appears intact . no acute intrathoracic abnormality .
 
-**SmolLM2-135M + RAD-DINO:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
+**SmolLM2-135M, one-stage:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
 
 ## Study 2111
 
@@ -34,7 +34,7 @@
 
 **TinyGPT + RAD-DINO:** there are bilateral opacities , consistent with scarring . the heart size is within normal limits . there are scattered opacities in the right lower lobe . there is a small right base opacity in the left lower lobe , atelectasis or atelectasis . there may represent scarring or atelectasis or scarring . there appears to atelectasis . the right costophrenic blunting of the left base . there has been interval improvement of the right base . this may represent atelectasis .
 
-**SmolLM2-135M + RAD-DINO:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
+**SmolLM2-135M, one-stage:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
 
 ## Study 3006
 
@@ -46,7 +46,7 @@
 
 **TinyGPT + RAD-DINO:** sternotomy appear intact . sternotomy and sternotomy appear unchanged . the heart is enlarged . the pulmonary are engorgins sternotomy are grossly clear . there is no pleural effusion or pneumothorax is seen . there are atherosclerotic changes of the aorta . there has been interval change of the skeletal structures are noted . cardiomegaly . no acute pulmonary disease .
 
-**SmolLM2-135M + RAD-DINO:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
+**SmolLM2-135M, one-stage:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
 
 ## Study 3673
 
@@ -58,4 +58,4 @@
 
 **TinyGPT + RAD-DINO:** heart size within normal limits . stable mediastinal and hilar contours . no focal airspace consolidation , suspicious pulmonary opacity , or definite pleural effusion seen . no typical findings of pneumothorax . no acute cardiopulmonary findings
 
-**SmolLM2-135M + RAD-DINO:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .
+**SmolLM2-135M, one-stage:** the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease .

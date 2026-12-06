@@ -41,7 +41,7 @@ flowchart LR
 | Image encoder | `microsoft/rad-dino` (Pérez-García et al., 2025), a self-supervised ViT-B trained on chest X-rays. Frozen; features cached once. Frontal and lateral views are both used (frontal is duplicated when the lateral view is missing). |
 | Projector | LayerNorm → Linear → GELU → Linear, plus learned view and position embeddings. Image tokens form a prefix. |
 | TinyGPT | Pre-LN decoder, 6 layers, d = 384, 6 heads, learned positions, tied embeddings, **prefix-LM mask** (image tokens attend to each other bidirectionally, report tokens are causal). Byte-pair-encoding tokenizer (1,024 tokens) implemented from scratch and trained on training reports only. |
-| Pretrained LM | `HuggingFaceTB/SmolLM2-135M`, fully fine-tuned together with the projector. |
+| Pretrained LM | `HuggingFaceTB/SmolLM2-135M`, fully fine-tuned together with the projector, either in one stage or in two stages (`--stage1-epochs 3`: projector only, then everything). |
 | Training | Next-token cross-entropy on report tokens, AdamW, cosine schedule with warm-up, fp16, early stopping on validation loss. |
 | Decoding | Greedy, trigram repetition blocking, the same for all models. |
 
@@ -73,15 +73,17 @@ Full write-up: [paper/Dahal_2026_tiny_cxr_vlm.pdf](paper/Dahal_2026_tiny_cxr_vlm
 | Template (most common report) | – | 0.193 | 0.063 | 0.326 | 0.263 | 0.000 | 0.000 | 0.000 | 0.002 |
 | Retrieval (RAD-DINO nearest image) | – | **0.398** | 0.108 | 0.322 | **0.334** | 0.236 | 0.192 | **0.614** | **0.708** |
 | Text-only TinyGPT | 11.1M | 0.255 ± 0.087 | 0.082 ± 0.027 | 0.336 ± 0.013 | 0.299 ± 0.051 | 0.000 | 0.000 | 0.000 | 0.002 |
-| **TinyGPT + RAD-DINO** (from scratch) | 11.1M | 0.364 ± 0.017 | **0.115 ± 0.003** | **0.340 ± 0.006** | 0.330 ± 0.001 | **0.241 ± 0.008** | **0.195 ± 0.003** | 0.537 ± 0.034 | 0.398 ± 0.029 |
-| SmolLM2-135M + RAD-DINO (pretrained) | 134.5M | 0.249 ± 0.060 | 0.082 ± 0.021 | 0.335 ± 0.008 | 0.290 ± 0.031 | 0.011 ± 0.015 | 0.005 ± 0.008 | 0.052 ± 0.057 | 0.069 ± 0.071 |
+| **TinyGPT + RAD-DINO** (from scratch) | 11.1M | 0.364 ± 0.017 | **0.115 ± 0.003** | 0.340 ± 0.006 | 0.330 ± 0.001 | **0.241 ± 0.008** | **0.195 ± 0.003** | 0.537 ± 0.034 | 0.398 ± 0.029 |
+| SmolLM2-135M + RAD-DINO, one-stage | 134.5M | 0.249 ± 0.060 | 0.082 ± 0.021 | 0.335 ± 0.008 | 0.290 ± 0.031 | 0.011 ± 0.015 | 0.005 ± 0.008 | 0.052 ± 0.057 | 0.069 ± 0.071 |
+| SmolLM2-135M + RAD-DINO, two-stage | 134.5M | 0.339 ± 0.042 | 0.109 ± 0.012 | **0.348 ± 0.004** | 0.325 ± 0.019 | 0.111 ± 0.034 | 0.091 ± 0.019 | 0.349 ± 0.069 | 0.316 ± 0.113 |
 
 **Grounding test** (same test studies; *shuffled* = another patient's images, *zero* = blank image features)
 
 | Model | CE-F1 real | CE-F1 shuffled | CE-F1 zero | Reports changed by shuffling |
 |---|---|---|---|---|
 | TinyGPT + RAD-DINO | 0.241 ± 0.008 | 0.084 ± 0.010 | 0.066 ± 0.093 | 91% |
-| SmolLM2-135M + RAD-DINO | 0.011 ± 0.015 | 0.003 ± 0.005 | 0.000 | 4.5% |
+| SmolLM2-135M + RAD-DINO, one-stage | 0.011 ± 0.015 | 0.003 ± 0.005 | 0.000 | 4.5% |
+| SmolLM2-135M + RAD-DINO, two-stage | 0.111 ± 0.034 | 0.038 ± 0.016 | 0.000 | 85% (68–98% by seed) |
 
 ![BLEU-4 vs clinical F1](results/fig_bleu_vs_clinical.png)
 ![Grounding test](results/fig_grounding.png)
@@ -89,9 +91,10 @@ Full write-up: [paper/Dahal_2026_tiny_cxr_vlm.pdf](paper/Dahal_2026_tiny_cxr_vlm
 **What this shows**
 
 1. **The 11M model trained from scratch reads the image.** With another patient's X-ray its clinical F1 drops from 0.241 to 0.084 (seed-0 paired difference 0.145, 95% CI 0.098–0.193) and 91% of its reports change. It is level with nearest-image retrieval (difference 0.006, −0.046 to 0.058).
-2. **The pretrained 135M model ignores the image.** With a standard fine-tuning recipe it writes *"the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease ."* for 626 of 641 test studies, the same sentence as the text-only model, and swapping images changes only 4.5% of its reports, although its validation loss is much lower.
-3. **BLEU, ROUGE-L and validation loss hide both behaviours.** BLEU-4 ranks the text-only and pretrained models above the template, and the text-only model has a *lower* validation loss than the model that uses the image (1.67 vs 1.72).
-4. **Small findings are missed.** TinyGPT does best on cardiomegaly (F1 0.49), edema, opacity, effusion and consolidation, and worst on nodules, fractures, granulomas and pneumothorax.
+2. **The pretrained 135M model, trained in one stage, ignores the image.** With a standard fine-tuning recipe it writes *"the heart is normal in size . the mediastinum is unremarkable . the lungs are clear . no acute disease ."* for 626 of 641 test studies, the same sentence as the text-only model, and swapping images changes only 4.5% of its reports, although its validation loss is much lower.
+3. **Two-stage training fixes the collapse, but not the gap.** Training only the projector for 3 epochs (LM frozen) before full fine-tuning makes SmolLM2 use the image: clinical F1 0.111 (ten times the one-stage model), falling to 0.038 with another patient's images, and 85% of its reports change. It still trails the 11M from-scratch model (seed-0 difference −0.109, −0.149 to −0.070).
+4. **BLEU, ROUGE-L and validation loss hide both behaviours.** BLEU-4 ranks the text-only and one-stage pretrained models above the template, and the text-only model has a *lower* validation loss than the model that uses the image (1.67 vs 1.72).
+5. **Small findings are missed.** TinyGPT does best on cardiomegaly (F1 0.49), edema, opacity, effusion and consolidation, and worst on nodules, fractures, granulomas and pneumothorax.
 
 ![Per-finding F1](results/fig_per_finding.png)
 
@@ -135,6 +138,8 @@ for seed in 0 1 2; do
   python -m tinycxr.train --variant text_only  --data-root $DATA --seed $seed
   python -m tinycxr.train --variant scratch    --data-root $DATA --features features/rad-dino.pt --seed $seed
   python -m tinycxr.train --variant pretrained --data-root $DATA --features features/rad-dino.pt --seed $seed
+  python -m tinycxr.train --variant pretrained --data-root $DATA --features features/rad-dino.pt --seed $seed \
+      --stage1-epochs 3 --epochs 18 --out runs/pretrained2stage_rad-dino_seed$seed
 done
 
 python -m tinycxr.report_tables --runs runs --out results
@@ -149,7 +154,7 @@ Each run writes `config.json`, `log.csv`, `split.json`, `predictions_{real,shuff
 * IU X-Ray is small and comes from a single institution. Results may not transfer to larger datasets such as MIMIC-CXR, which needs credentialed access and was not used here.
 * There is no official split. I use a fixed random report-level split, so numbers are not directly comparable with papers that use other splits.
 * The clinical labeler is rule-based and not a radiologist. Its agreement with the human-coded field is reported, and per-finding numbers for rare findings have high variance.
-* The pretrained LM was fine-tuned with one untuned recipe; two-stage training or adapters may let it use the image.
+* The pretrained LM was tried with two untuned recipes (one-stage, and two-stage with 3 projector-only epochs); LoRA adapters or a longer first stage may close the remaining gap.
 * Only greedy decoding and a single image encoder are studied. The encoder is frozen by design, so that differences come from the language side and from how the image is used.
 
 ## Relation to my research plan
